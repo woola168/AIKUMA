@@ -1,0 +1,15 @@
+version: '3.8'
+
+services:
+  aikuma-todo:
+    build: .
+    container_name: aikuma-todo
+    restart: unless-stopped
+    ports:
+      - "8000:8000"
+    volumes:
+      # 將 NAS 本地目錄的 ./data 掛載到容器內的 /app/data，確保資料庫永久保存
+      - ./data:/app/data
+    environment:
+      - DB_PATH=/app/data/aikuma.db
+      - TZ=Asia/Taipei

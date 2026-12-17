@@ -1,0 +1,49 @@
+# Python local environment and caches
+.venv/
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+.pytest_cache/
+
+# SQLite data and NAS persistence
+/data/
+*.db
+*.db-wal
+*.db-shm
+*.db-journal
+
+# Local configuration
+.env
+.env.*
+!.env.example
+
+# Runtime files and archives
+.server.pid
+*.log
+/外網網址.txt
+/cloudflared.exe
+/frontend.zip
+
+# OS metadata
+.DS_Store
+Thumbs.db
+
+# Existing artwork variants unused by the current frontend
+/frontend/assets/kuma-avatar.svg
+/frontend/assets/kuma-celebrate.png
+/frontend/assets/kuma-celebrate.svg
+/frontend/assets/kuma-main.png
+/frontend/assets/kuma-official-cheer.png
+/frontend/assets/kuma-official-main.png
+/frontend/assets/kuma-official-v1.png
+/frontend/assets/kuma-play.png
+/frontend/assets/kuma-relax.svg
+/frontend/assets/kuma-sticker-1.png
+/frontend/assets/kuma-sticker-bow.png
+/frontend/assets/kuma-sticker-cheer.png
+/frontend/assets/kuma-sticker-relax.png
+/frontend/assets/kuma-sticker-tea.png
+/frontend/assets/kuma-tea.png
+/frontend/assets/kuma-thumbsup.png

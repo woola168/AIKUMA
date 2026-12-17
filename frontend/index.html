@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>AI 振源幫幫我</title>
+  <link rel="icon" type="image/png" href="./assets/kuma-avatar.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@400;500;700;800&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <!-- Canvas for celebration confetti -->
+  <canvas id="confetti-canvas" aria-hidden="true"></canvas>
+
+  <div class="app-wrapper">
+    <!-- Top Header -->
+    <header class="app-header">
+      <div class="header-brand">
+        <button type="button" class="app-menu-button" id="open-app-menu" aria-label="開啟功能選單"
+          aria-controls="app-menu" aria-expanded="false" aria-haspopup="dialog" title="功能選單">
+          <span class="app-menu-icon" aria-hidden="true"></span>
+        </button>
+        <div class="mascot-container">
+          <img src="./assets/kuma-together.png" alt="" class="mascot-img">
+        </div>
+        <div class="title-group">
+          <h1 class="site-title">AI 振源幫幫我</h1>
+        </div>
+      </div>
+      <div class="header-stats" data-module-header="todos">
+        <div class="stat-pill" title="全部待辦">
+          <span class="stat-label">全部</span>
+          <span class="stat-value" id="stat-total">0</span>
+        </div>
+        <div class="stat-pill stat-active" title="進行中事項">
+          <span class="stat-label">進行中</span>
+          <span class="stat-value" id="stat-active">0</span>
+        </div>
+        <div class="stat-pill stat-completed" title="已完成事項">
+          <span class="stat-label">已完成</span>
+          <span class="stat-value" id="stat-completed">0</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Content Layout -->
+    <div class="main-layout" data-module-page="todos" aria-label="待辦事項" role="region" tabindex="-1">
+      <div class="connection-status" id="connection-status" hidden>
+        <p role="status" id="connection-message"></p>
+        <button type="button" class="btn-secondary" id="btn-retry" hidden>重新載入</button>
+      </div>
+
+      <!-- Sidebar / Events Column -->
+      <aside class="sidebar-panel" aria-labelledby="events-heading">
+        <div class="panel-header">
+          <h2 class="panel-title" id="events-heading">事件分類</h2>
+          <button class="btn-sm btn-secondary" id="btn-add-group" title="新增群組">
+            ＋ 群組
+          </button>
+          <button class="btn-sm btn-primary" id="btn-add-event" title="新增事件分類">
+            ＋ 分類
+          </button>
+        </div>
+
+        <!-- Events List -->
+        <div class="events-list" id="events-container">
+          <!-- All Tasks Tab -->
+          <button type="button" class="event-item active" data-view="all" aria-pressed="true">
+            <span class="event-item-left">
+              <span class="event-icon" aria-hidden="true">🌟</span>
+              <span class="event-name">全部事項</span>
+            </span>
+            <span class="event-count" id="count-all">0</span>
+          </button>
+          <!-- Dynamic Event Items Rendered by JS -->
+        </div>
+        <select id="mobile-event-select" class="mobile-event-select" aria-label="目前檢視的群組或分類">
+          <option value="all">全部事項</option>
+        </select>
+      </aside>
+
+      <!-- Main Todo Content Area -->
+      <main class="todo-panel">
+        <!-- Current Event Banner & Filters -->
+        <div class="todo-panel-header">
+          <div class="current-event-info">
+            <span class="current-event-icon" id="current-event-icon" aria-hidden="true">🌟</span>
+            <div class="current-event-text">
+              <h2 class="current-event-name" id="current-event-name">全部事項</h2>
+              <span class="current-event-desc" id="current-event-desc"></span>
+            </div>
+            <div class="event-actions" id="current-event-actions" style="display: none;">
+              <button class="btn-secondary btn-sm" id="btn-rename-current-group" hidden>更名群組</button>
+              <button class="btn-icon" id="btn-rename-current-event" title="編輯分類" aria-label="編輯分類">
+                ✏️
+              </button>
+              <button class="btn-icon btn-danger" id="btn-delete-current-event" title="刪除此事件" aria-label="刪除此事件">
+                🗑️
+              </button>
+            </div>
+          </div>
+
+          <!-- Status Filters -->
+        </div>
+
+        <!-- Add Todo Input Box -->
+        <form class="add-todo-bar" id="add-todo-form">
+          <div class="input-prefix">
+            <img src="./assets/kuma-head.png" alt="" class="input-kuma-icon">
+          </div>
+          <input 
+            type="text" 
+            id="new-todo-input" 
+            class="new-todo-input" 
+            placeholder="想做什麼？"
+            aria-label="待辦事項內容"
+            maxlength="500"
+            enterkeyhint="done"
+            autocomplete="off"
+          />
+          <select id="new-todo-event-select" class="event-select" aria-label="新待辦的所屬分類">
+            <!-- Populated by JS -->
+          </select>
+          <button type="submit" class="btn-primary" id="btn-add-todo" disabled>
+            <span>＋ 新增待辦</span>
+          </button>
+        </form>
+
+        <div class="filter-tabs" role="group" aria-label="依完成狀態篩選">
+          <button type="button" class="filter-tab active" data-filter="all" aria-pressed="true">全部</button>
+          <button type="button" class="filter-tab" data-filter="active" aria-pressed="false">進行中</button>
+          <button type="button" class="filter-tab" data-filter="completed" aria-pressed="false">已完成</button>
+        </div>
+
+        <!-- Todos List -->
+        <div class="todos-list" id="todos-container">
+          <!-- Populated by JS -->
+        </div>
+
+        <!-- Empty State -->
+        <div class="empty-state" id="empty-state" style="display: none;">
+          <img src="./assets/kuma-relax.png" alt="" class="empty-kuma-img">
+          <h3 class="empty-title"></h3>
+          <p class="empty-subtitle"></p>
+        </div>
+      </main>
+    </div>
+
+  </div>
+
+  <dialog class="app-menu" id="app-menu" aria-labelledby="app-menu-title">
+    <div class="app-menu-panel">
+      <div class="app-menu-heading">
+        <h2 id="app-menu-title">功能選單</h2>
+        <button type="button" class="btn-icon app-menu-close" id="close-app-menu" aria-label="關閉功能選單">×</button>
+      </div>
+      <nav class="app-module-list" aria-label="功能">
+        <a class="app-module-link" href="#todos" data-module-link="todos" aria-current="page">
+          <span class="app-module-icon" aria-hidden="true">✓</span>
+          待辦事項
+        </a>
+      </nav>
+    </div>
+  </dialog>
+
+  <!-- Modal: Add New Event -->
+  <dialog class="modal-overlay" id="modal-add-event" aria-labelledby="add-event-title">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 class="modal-title" id="add-event-title">新增事件分類</h3>
+        <button class="btn-close-modal" aria-label="關閉">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label for="new-event-name">事件名稱</label>
+          <input type="text" id="new-event-name" class="form-control" placeholder="例如：生活購物" maxlength="100" autofocus>
+        </div>
+        <div class="form-group">
+          <label for="new-event-group">所屬群組</label>
+          <select id="new-event-group" class="form-control"></select>
+        </div>
+        <div class="form-group">
+          <label>選擇代表 Emoji</label>
+          <div class="emoji-picker" id="emoji-picker-add">
+            <button type="button" class="emoji-opt active" data-emoji="📌">📌</button>
+            <button type="button" class="emoji-opt" data-emoji="🌸">🌸</button>
+            <button type="button" class="emoji-opt" data-emoji="💼">💼</button>
+            <button type="button" class="emoji-opt" data-emoji="📖">📖</button>
+            <button type="button" class="emoji-opt" data-emoji="☕">☕</button>
+            <button type="button" class="emoji-opt" data-emoji="🎯">🎯</button>
+            <button type="button" class="emoji-opt" data-emoji="💡">💡</button>
+            <button type="button" class="emoji-opt" data-emoji="🛒">🛒</button>
+            <button type="button" class="emoji-opt" data-emoji="✈️">✈️</button>
+            <button type="button" class="emoji-opt" data-emoji="🧸">🧸</button>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-secondary btn-cancel-modal">取消</button>
+        <button class="btn-primary" id="btn-confirm-add-event">確定新增</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Modal: Edit / Rename Event -->
+  <dialog class="modal-overlay" id="modal-edit-event" aria-labelledby="edit-event-title">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 class="modal-title" id="edit-event-title">編輯事件分類</h3>
+        <button class="btn-close-modal" aria-label="關閉">&times;</button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="edit-event-id">
+        <div class="form-group">
+          <label for="edit-event-name">新事件名稱</label>
+          <input type="text" id="edit-event-name" class="form-control" placeholder="請輸入新名稱" maxlength="100" autofocus>
+        </div>
+        <div class="form-group">
+          <label for="edit-event-group">所屬群組</label>
+          <select id="edit-event-group" class="form-control"></select>
+        </div>
+        <div class="form-group">
+          <label>選擇代表 Emoji</label>
+          <div class="emoji-picker" id="emoji-picker-edit">
+            <button type="button" class="emoji-opt" data-emoji="📌">📌</button>
+            <button type="button" class="emoji-opt" data-emoji="🌸">🌸</button>
+            <button type="button" class="emoji-opt" data-emoji="💼">💼</button>
+            <button type="button" class="emoji-opt" data-emoji="📖">📖</button>
+            <button type="button" class="emoji-opt" data-emoji="☕">☕</button>
+            <button type="button" class="emoji-opt" data-emoji="🎯">🎯</button>
+            <button type="button" class="emoji-opt" data-emoji="💡">💡</button>
+            <button type="button" class="emoji-opt" data-emoji="🛒">🛒</button>
+            <button type="button" class="emoji-opt" data-emoji="✈️">✈️</button>
+            <button type="button" class="emoji-opt" data-emoji="🧸">🧸</button>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-secondary btn-cancel-modal">取消</button>
+        <button class="btn-primary" id="btn-confirm-edit-event">儲存變更</button>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog class="modal-overlay" id="modal-event-group" aria-labelledby="event-group-title">
+    <form class="modal-card" id="event-group-form">
+      <div class="modal-header">
+        <h3 class="modal-title" id="event-group-title">新增群組</h3>
+        <button type="button" class="btn-close-modal" aria-label="關閉">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label for="event-group-name">群組名稱</label>
+          <input type="text" id="event-group-name" class="form-control" placeholder="例如：生活、工作" maxlength="100" required autofocus>
+          <p class="form-error" id="event-group-error" role="alert" hidden></p>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn-secondary btn-cancel-modal">取消</button>
+        <button type="submit" class="btn-primary" id="btn-save-group">儲存群組</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Modal: Delete Confirmation -->
+  <dialog class="modal-overlay" id="modal-delete-confirm" aria-labelledby="delete-title" aria-describedby="delete-confirm-message">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 class="modal-title" id="delete-title">確認刪除</h3>
+        <button class="btn-close-modal" aria-label="關閉">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p id="delete-confirm-message" class="delete-warning-text">確定要刪除這個項目嗎？</p>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-secondary btn-cancel-modal" autofocus>保留</button>
+        <button class="btn-danger" id="btn-confirm-delete">確定刪除</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Kuma Celebration Toast -->
+  <div class="kuma-toast" id="kuma-toast" aria-hidden="true">
+    <img src="./assets/kuma-ok.png" alt="" class="toast-img">
+    <div class="toast-text">
+      <strong>太棒了！</strong>
+      <span>熊熊給你一個大大的 OK！🎉</span>
+    </div>
+  </div>
+
+  <script src="./app.js"></script>
+</body>
+</html>
