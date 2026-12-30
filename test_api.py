@@ -84,10 +84,10 @@ def test_mobile_itinerary_does_not_return_booking_data():
                 ],
             },
             "customCards": [
-                {"id": "shrine", "title": "淺草寺", "link": "https://example.test/private", "desc": "PRIVATE"},
-                {"id": "park", "title": "公園", "transport": "步行", "price": "PRIVATE"},
+                {"id": "shrine", "title": "淺草寺", "link": "https://example.test/shrine", "desc": "參觀主要殿堂"},
+                {"id": "park", "title": "公園", "transport": "步行", "price": "PRIVATE", "link": "ftp://example.test"},
             ],
-            "cardOverrides": {"park": {"title": "上野公園", "private_note": "PRIVATE"}},
+            "cardOverrides": {"park": {"title": "上野公園", "desc": "從車站步行", "private_note": "PRIVATE"}},
             "travelInfo": {
                 "sharedMapUrl": "https://example.test/private",
                 "flight": {"bookingNo": "PRIVATE", "outbound": {"seatList": ["PRIVATE"]}},
@@ -108,15 +108,23 @@ def test_mobile_itinerary_does_not_return_booking_data():
                         "date": "2027-03-06",
                         "title": "抵達",
                         "items": [
-                            {"time": "09:00-10:30", "place": "淺草寺", "transport": "地鐵銀座線"},
-                            {"time": "12:00", "place": "上野公園", "transport": "步行"},
+                            {
+                                "time": "09:00-10:30", "place": "淺草寺", "transport": "地鐵銀座線",
+                                "description": "參觀主要殿堂", "link": "https://example.test/shrine",
+                            },
+                            {
+                                "time": "12:00", "place": "上野公園", "transport": "步行",
+                                "description": "從車站步行", "link": None,
+                            },
                         ],
                     },
                     {"date": "2027-03-07", "title": "休息", "items": []},
                     {
                         "date": "2027-03-08",
                         "title": None,
-                        "items": [{"time": None, "place": None, "transport": None}],
+                        "items": [{
+                            "time": None, "place": None, "transport": None, "description": None, "link": None,
+                        }],
                     },
                 ],
             }

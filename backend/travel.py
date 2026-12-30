@@ -4,6 +4,7 @@ from contextlib import closing
 from datetime import date, timedelta
 from sqlite3 import Row
 from typing import Annotated, Self
+from urllib.parse import urlsplit
 
 from fastapi import APIRouter, HTTPException, Request
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints, ValidationError, model_validator
@@ -119,6 +120,8 @@ class ItineraryItem(BaseModel):
     time: str | None
     place: str | None
     transport: str | None
+    description: str | None
+    link: str | None
 
 
 class ItineraryDay(BaseModel):
@@ -133,6 +136,19 @@ class TripItinerary(BaseModel):
 
 def itinerary_text(value: object) -> str | None:
     return (value.strip() or None) if isinstance(value, str) else None
+
+
+def itinerary_link(value: object) -> str | None:
+    link = itinerary_text(value)
+    if not link or any(character.isspace() or ord(character) < 32 for character in link):
+        return None
+    try:
+        parsed = urlsplit(link)
+        if parsed.scheme in ("http", "https") and parsed.hostname and parsed.username is None:
+            return link
+    except ValueError:
+        pass
+    return None
 
 
 @router.get("")
@@ -188,6 +204,8 @@ def get_trip_itinerary(trip_id: int) -> TripItinerary:
                 time=time if time and ITINERARY_TIME.fullmatch(time) else None,
                 place=itinerary_text(card.get("title")),
                 transport=itinerary_text(entry.get("transport")) or itinerary_text(card.get("transport")),
+                description=itinerary_text(card.get("desc")),
+                link=itinerary_link(card.get("link")),
             ))
         days.append(ItineraryDay(
             date=start + timedelta(days=index),
