@@ -155,6 +155,7 @@ const api = {
 // ==================== 頁面初始化與資料加載 ====================
 
 async function init() {
+  bindTravelPage();
   bindAppMenu();
   bindEvents();
   setupConfetti();
@@ -186,6 +187,7 @@ function bindAppMenu() {
       window.scrollTo(0, 0);
       page.focus({ preventScroll: true });
     }
+    if (currentPage !== page) page.dispatchEvent(new Event('moduleopen'));
     currentPage = page;
   }
 

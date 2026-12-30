@@ -9,6 +9,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@400;500;700;800&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="./style.css">
+  <link rel="stylesheet" href="./travel.css">
 </head>
 <body>
   <!-- Canvas for celebration confetti -->
@@ -148,6 +149,65 @@
       </main>
     </div>
 
+    <main class="travel-page" data-module-page="travel" aria-labelledby="travel-heading" tabindex="-1" hidden>
+      <header class="travel-heading">
+        <h2 id="travel-heading">旅行資料</h2>
+        <button type="button" class="btn-primary" id="travel-import" disabled>匯入 JSON</button>
+        <input type="file" id="travel-import-file" accept=".json,application/json" hidden>
+      </header>
+      <div class="connection-status" id="travel-status" hidden>
+        <p role="status" id="travel-message"></p>
+        <button type="button" class="btn-secondary" id="travel-retry" hidden>重試</button>
+      </div>
+
+      <div class="travel-layout" id="travel-layout" hidden>
+        <aside class="travel-sidebar" aria-label="旅程清單">
+          <h3>已匯入旅程</h3>
+          <ul class="travel-trip-list" id="travel-trip-list"></ul>
+          <select id="travel-trip-select" class="form-control travel-trip-select" aria-label="切換旅程"></select>
+        </aside>
+        <article class="travel-detail" id="travel-detail" aria-labelledby="travel-trip-name" hidden>
+          <header class="travel-trip-header">
+            <h3 id="travel-trip-name"></h3>
+            <p class="travel-date-range" id="travel-date-range"></p>
+          </header>
+          <div class="travel-tabs filter-tabs" role="group" aria-label="旅行資料分類">
+            <button type="button" class="filter-tab active" aria-pressed="true" data-travel-tab="itinerary">每日行程</button>
+            <button type="button" class="filter-tab" aria-pressed="false" data-travel-tab="cards">地點卡片</button>
+            <button type="button" class="filter-tab" aria-pressed="false" data-travel-tab="info">機票與住宿</button>
+          </div>
+          <section class="travel-section" data-travel-section="itinerary" aria-labelledby="travel-day-heading">
+            <div class="travel-day-tools">
+              <div class="travel-day-controls" role="group" aria-label="切換行程日期">
+                <button type="button" class="btn-secondary btn-sm" id="travel-prev-day" aria-label="前一天">‹</button>
+                <input type="date" class="form-control" id="travel-day" aria-label="行程日期" required>
+                <button type="button" class="btn-secondary btn-sm" id="travel-next-day" aria-label="後一天">›</button>
+              </div>
+              <span class="travel-day-number" id="travel-day-number"></span>
+            </div>
+            <div class="travel-day-heading">
+              <h4 id="travel-day-heading"></h4>
+              <span id="travel-day-count"></span>
+            </div>
+            <ol class="travel-activity-list" id="travel-activity-list"></ol>
+            <p class="travel-empty-day" id="travel-empty-day" hidden>這一天還沒有行程。</p>
+          </section>
+          <section class="travel-section" data-travel-section="cards" aria-label="地點卡片" hidden>
+            <ul class="travel-activity-list" id="travel-card-list"></ul>
+            <p class="travel-empty-day" id="travel-empty-cards" hidden>匯出檔沒有可顯示的地點卡片。</p>
+          </section>
+          <section class="travel-section" data-travel-section="info" aria-label="機票與住宿" hidden>
+            <div id="travel-info"></div>
+          </section>
+        </article>
+      </div>
+      <div class="travel-empty" id="travel-empty" hidden>
+        <img src="./assets/kuma-relax.png" alt="">
+        <h3>還沒有匯入旅程</h3>
+        <p>選擇原系統匯出的旅程 JSON，就能查看行程和其他旅行資料。</p>
+      </div>
+    </main>
+
   </div>
 
   <dialog class="app-menu" id="app-menu" aria-labelledby="app-menu-title">
@@ -160,6 +220,10 @@
         <a class="app-module-link" href="#todos" data-module-link="todos" aria-current="page">
           <span class="app-module-icon" aria-hidden="true">✓</span>
           待辦事項
+        </a>
+        <a class="app-module-link" href="#travel" data-module-link="travel">
+          <span class="app-module-icon" aria-hidden="true">✈</span>
+          旅行資料
         </a>
       </nav>
     </div>
@@ -291,5 +355,6 @@
   </div>
 
   <script src="./app.js"></script>
+  <script src="./travel.js"></script>
 </body>
 </html>

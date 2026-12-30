@@ -1,3 +1,7 @@
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from unittest.mock import patch
+
 from fastapi.testclient import TestClient
 from backend.app import app
 from backend.database import init_db
@@ -62,5 +66,65 @@ def test_full_workflow():
 
     print("All tests passed successfully!")
 
+
+def test_mobile_itinerary_does_not_return_booking_data():
+    export = {
+        "id": 29,
+        "rev": 1,
+        "title": "東京旅行",
+        "st_date": "2027-03-06",
+        "end_date": "2027-03-08",
+        "data": {
+            "dayTitles": ["抵達", "休息"],
+            "plannerState": {
+                "2": [{"id": "missing-card", "time": "待定"}],
+                "0": [
+                    {"id": "shrine", "time": "09:00-10:30", "transport": "地鐵銀座線"},
+                    {"id": "park", "time": "12:00", "private_note": "PRIVATE"},
+                ],
+            },
+            "customCards": [
+                {"id": "shrine", "title": "淺草寺", "link": "https://example.test/private", "desc": "PRIVATE"},
+                {"id": "park", "title": "公園", "transport": "步行", "price": "PRIVATE"},
+            ],
+            "cardOverrides": {"park": {"title": "上野公園", "private_note": "PRIVATE"}},
+            "travelInfo": {
+                "sharedMapUrl": "https://example.test/private",
+                "flight": {"bookingNo": "PRIVATE", "outbound": {"seatList": ["PRIVATE"]}},
+                "hotel": {"bookingNo": "PRIVATE", "phone": "PRIVATE"},
+            },
+        },
+    }
+    with TemporaryDirectory() as directory:
+        with patch("backend.database.DB_PATH", str(Path(directory) / "mobile.db")), TestClient(app) as client:
+            imported = client.post("/api/trips/import", json=export)
+            assert imported.status_code == 200
+            trip_path = f"/api/trips/{imported.json()['id']}"
+            response = client.get(f"{trip_path}/itinerary")
+            assert response.status_code == 200
+            assert response.json() == {
+                "days": [
+                    {
+                        "date": "2027-03-06",
+                        "title": "抵達",
+                        "items": [
+                            {"time": "09:00-10:30", "place": "淺草寺", "transport": "地鐵銀座線"},
+                            {"time": "12:00", "place": "上野公園", "transport": "步行"},
+                        ],
+                    },
+                    {"date": "2027-03-07", "title": "休息", "items": []},
+                    {
+                        "date": "2027-03-08",
+                        "title": None,
+                        "items": [{"time": None, "place": None, "transport": None}],
+                    },
+                ],
+            }
+            assert client.get(trip_path).json()["data"]["travelInfo"]["flight"]["bookingNo"] == "PRIVATE"
+            assert client.get("/api/trips/999/itinerary").status_code == 404
+            assert client.post(f"{trip_path}/itinerary", json={}).status_code == 405
+
+
 if __name__ == "__main__":
     test_full_workflow()
+    test_mobile_itinerary_does_not_return_booking_data()

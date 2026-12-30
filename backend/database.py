@@ -60,6 +60,19 @@ def init_db():
             FOREIGN KEY (event_id) REFERENCES events(id) ON DELETE CASCADE
         );
         """)
+
+        cursor.execute("""
+        CREATE TABLE IF NOT EXISTS travel_imports (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            source_id INTEGER NOT NULL UNIQUE,
+            revision INTEGER NOT NULL,
+            name TEXT NOT NULL,
+            start_date TEXT NOT NULL,
+            end_date TEXT NOT NULL,
+            payload TEXT NOT NULL,
+            CHECK (start_date <= end_date)
+        );
+        """)
         
 
 def get_event_groups() -> List[Dict[str, Any]]:

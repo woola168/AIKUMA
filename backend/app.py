@@ -25,6 +25,7 @@ from backend.database import (
     delete_todo
 )
 from backend.models import EventCreate, EventGroupName, EventUpdate, TodoCreate, TodoUpdate
+from backend.travel import router as travel_router
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
@@ -49,6 +50,8 @@ app.add_middleware(
 )
 
 FRONTEND_DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "frontend")
+
+app.include_router(travel_router)
 
 # ==================== 事件 (Events) API ====================
 
